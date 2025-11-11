@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Resume Builder</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    /* ---------- Layout & Typography ---------- */
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #f0f4f8;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 22px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+    h1 { text-align:center; color:#0d3b66; margin-bottom:18px; }
+    .section { margin-bottom:18px; }
+    .section h2 { color:#0d3b66; margin-bottom:8px; font-size:1.05rem; }
+
+    /* make textareas easier to read and less cramped */
+    textarea {
+      width:100%;
+      padding:12px;
+      margin-bottom:8px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      font-size:16px;            /* increased font size per your earlier comment */
+      line-height:1.4;
+      resize: vertical;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    select {
+      padding:10px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      font-size:15px;
+      margin-left:8px;
+    }
+    button {
+      padding:10px 18px;
+      border:none;
+      border-radius:8px;
+      background:#06beb6;
+      color:#fff;
+      font-size:15px;
+      cursor:pointer;
+      margin-right:8px;
+    }
+
+    .progress-container {
+      width:100%;
+      background:#e9eef2;
+      border-radius:18px;
+      overflow:hidden;
+      height:26px;
+      margin:10px 0 14px;
+    }
+    .progress-bar {
+      height:100%;
+      width:0%;
+      background:#48b1bf;
+      text-align:center;
+      color:white;
+      font-weight:600;
+      line-height:26px;
+      transition:width 0.6s ease;
+    }
+    .result-box {
+      padding:12px;
+      margin-top:8px;
+      border-radius:8px;
+      background:#f3fbff;
+      color:#0b6660;
+      font-size:14px;
+      min-height:48px;
+      white-space: pre-wrap;
+    }
+    .missing-keywords { color:#bf1e2e; font-weight:700; font-size:1.02rem; margin-top:12px; margin-bottom:6px; }
+    .small-note { font-size:0.9rem; color:#555; margin-top:6px; }
+    @media (max-width:600px) {
+      .container { padding:14px; margin:18px; }
+      textarea { font-size:15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Resume Builder</h1>
+
+    <div class="section">
+      <h2>Paste Your Resume</h2>
+      <textarea id="resume" rows="10" placeholder="Paste your resume here. Put name on first line, job title on second, then contact lines (email, phone, LinkedIn), then Summary, Skills, Experience, Education..."></textarea>
+      <div class="small-note">Tip: Put personal details (Email, Phone, LinkedIn) in the first 4 lines so templates place them properly.</div>
+    </div>
+
+    <div class="section">
+      <h2>Paste Job Description</h2>
+      <textarea id="jobdesc" rows="6" placeholder="Paste the job description here..."></textarea>
+    </div>
+
+    <div class="section">
+      <button onclick="processResume()">Analyze Resume</button>
+      <label style="margin-left:12px; font-weight:600;">Choose PDF Template:</label>
+      <select id="templateSelect" aria-label="Select template">
+        <option value="classic">Classic Professional</option>
+        <option value="modern">Modern</option>
+        <option value="creative">Creative</option>
+        <option value="split">Split Professional (Header)</option>
+      </select>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-bar" id="score-bar">0%</div>
+    </div>
+
+    <div class="missing-keywords">Missing Keywords</div>
+    <div class="result-box" id="missing-box">None yet...</div>
+
+    <div class="missing-keywords">Suggested Bullet Points</div>
+    <div class="result-box" id="suggestion-box">Suggestions will appear here...</div>
+
+    <div class="section" style="margin-top:12px;">
+      <h2>Design & Formatting Suggestions</h2>
+      <div class="result-box" id="design-suggestions">
+        1. Use a large, bold font for your name at the top.<br>
+        2. Place your job title just below the name, slightly smaller or italic.<br>
+        3. Keep your summary concise (2-4 lines) with key skills and metrics.<br>
+        4. Group skills logically (Programming, Frameworks, Tools) and use bullets.<br>
+        5. Format experience as: Job Title | Company | Year, followed by bullet achievements.<br>
+        6. Separate each job and education entry with a blank line for clarity.<br>
+        7. Avoid meaningless words or repeated suggestions in skills/experience.<br>
+        8. Use professional color accents for headings, keep content black.<br>
+        9. Deduplicate skills and bullet points to keep the resume clean.<br>
+        10. Use spacing or subtle lines between sections for readability.
+      </div>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button onclick="acceptImproved()">Accept Improved Suggestions</button>
+      <button onclick="downloadResume()">Download Resume (TXT)</button>
+      <button onclick="downloadPDF()">Download PDF</button>
+    </div>
+  </div>
+
+  <script>
+  /* ---------- Helpers ---------- */
+  function uniqueWords(text) {
+    if (!text) return [];
+    // break into words, remove very short tokens and duplicates
+    const arr = (text.match(/\b[a-zA-Z0-9_+-]{2,}\b/g) || []).map(s => s.toLowerCase());
+    return Array.from(new Set(arr));
+  }
+
+  /* ---------- Main processing ---------- */
+  function processResume() {
+    const resume = document.getElementById('resume').value.toLowerCase();
+    const job = document.getElementById('jobdesc').value.toLowerCase();
+
+    if (!resume || !job) { alert("Please enter both Resume and Job Description!"); return; }
+
+    const jobWords = uniqueWords(job);
+    const resumeWords = uniqueWords(resume);
+    let missing = jobWords.filter(w => !resumeWords.includes(w));
+
+    // show a limited sensible number
+    const displayedMissing = missing.slice(0, 30);
+
+    const matched = jobWords.length - missing.length;
+    const score = jobWords.length ? Math.round((matched / jobWords.length) * 100) : 0;
+
+    const bar = document.getElementById('score-bar');
+    bar.style.width = score + "%";
+    bar.innerText = score + "%";
+
+    document.getElementById('missing-box').innerText = displayedMissing.length ? displayedMissing.join(", ") : "None";
+    const suggestions = displayedMissing.slice(0, 8).map(w => "Add experience or skill related to: " + w);
+    document.getElementById('suggestion-box').innerText = suggestions.join("\n") || "No suggestions";
+  }
+
+  /* ---------- Accept suggestions (insert into Skills section smartly) ---------- */
+  function acceptImproved() {
+    const suggestionText = document.getElementById('suggestion-box').innerText.trim();
+    if (!suggestionText || suggestionText === "No suggestions") { alert("No suggestions to accept."); return; }
+
+    const suggestions = suggestionText.split("\n").map(s => s.replace(/^Add experience or skill related to:\s*/i, '').trim()).filter(Boolean);
+    if (suggestions.length === 0) { alert("No valid suggestions."); return; }
+
+    let resume = document.getElementById('resume').value;
+    const lower = resume.toLowerCase();
+    const skillsIdx = lower.indexOf("skills:");
+
+    if (skillsIdx !== -1) {
+      const before = resume.slice(0, skillsIdx);
+      let after = resume.slice(skillsIdx);
+      const lines = after.split("\n");
+      // find the first non-empty line after the "Skills:" header
+      let contentLineIdx = 1;
+      while (contentLineIdx < lines.length && lines[contentLineIdx].trim() === "") contentLineIdx++;
+      if (contentLineIdx >= lines.length) {
+        // append a new skills list
+        lines.push("- " + suggestions.join("\n- "));
+      } else {
+        // append to existing skills content
+        if (lines[contentLineIdx].trim().startsWith("-")) {
+          // add each suggestion as a new bullet if not duplicate
+          suggestions.forEach(s => {
+            const already = lines.some(l => l.toLowerCase().includes(s.toLowerCase()));
+            if (!already) lines.splice(contentLineIdx + 1, 0, "- " + s);
+          });
+        } else {
+          // append to the existing comma list
+          let current = lines[contentLineIdx].trim();
+          suggestions.forEach(s => {
+            if (!current.toLowerCase().includes(s.toLowerCase())) {
+              current = current + ", " + s;
+            }
+          });
+          lines[contentLineIdx] = current;
+        }
+      }
+      resume = before + lines.join("\n");
+    } else {
+      // No Skills section, append one
+      resume = resume.trim() + "\n\nSkills:\n- " + suggestions.join("\n- ");
+    }
+
+    document.getElementById('resume').value = resume;
+    alert("Suggestions added to your resume (inserted into Skills).");
+  }
+
+  /* ---------- Download plain text resume ---------- */
+  function downloadResume() {
+    const text = document.getElementById('resume').value;
+    if (!text) { alert("Resume is empty!"); return; }
+    const blob = new Blob([text], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "Improved_Resume.txt";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ---------- PDF generation with templates (wrapping, pagination, and split header) ---------- */
+  function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p','mm','a4');
+    const raw = document.getElementById('resume').value.split("\n");
+    const template = document.getElementById('templateSelect') ? document.getElementById('templateSelect').value : "classic";
+
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const leftMargin = 15;
+    const rightMargin = 15;
+    const usableWidth = pageWidth - leftMargin - rightMargin;
+    const bottomMargin = 18;
+    let y = 20;
+    const lineHeight = 6;
+
+    // safe getter for lines
+    const getLine = (i) => (raw[i] || "").trim();
+
+    // Helper: add wrapped text with pagination
+    function addWrappedText(text, opts = {}) {
+      const fontSize = opts.fontSize || 11;
+      const bullet = opts.bullet || false;
+      doc.setFontSize(fontSize);
+      const lines = doc.splitTextToSize(String(text), usableWidth - (bullet ? 6 : 0));
+      lines.forEach((ln, idx) => {
+        if (y + lineHeight > pageHeight - bottomMargin) { doc.addPage(); y = 20; doc.setFontSize(fontSize); }
+        if (bullet) {
+          if (idx === 0) {
+            doc.text("• " + ln, leftMargin, y);
+          } else {
+            doc.text("  " + ln, leftMargin + 4, y);
+          }
+        } else {
+          doc.text(ln, leftMargin, y);
+        }
+        y += lineHeight;
+      });
+    }
+
+    /* ---------------- TEMPLATE: SPLIT ---------------- */
+    if (template === "split") {
+      const topHeight = 78;
+      // Top colored header
+      doc.setFillColor(40,116,166); // professional blue
+      doc.rect(0,0,pageWidth,topHeight,'F');
+
+      // Name (line 0), Title (line 1)
+      const name = getLine(0) || "John Doe";
+      const title = getLine(1) || "";
+      doc.setTextColor(255,255,255);
+      doc.setFont("helvetica","bold"); doc.setFontSize(22);
+      doc.text(name, pageWidth/2, 22, { align: "center" });
+
+      if (title) {
+        doc.setFont("helvetica","italic"); doc.setFontSize(12);
+        doc.text(title, pageWidth/2, 30, { align: "center" });
+      }
+
+      // Contact lines: try to place them in two centered lines and wrap if too long
+      doc.setFont("helvetica","normal"); doc.setFontSize(10);
+      const contactLines = raw.slice(2,6).map(s => s.trim()).filter(Boolean);
+      let contactText = contactLines.join(" | ");
+      let contactWrapped = doc.splitTextToSize(contactText, pageWidth - 40);
+      let contactStartY = 36;
+      contactWrapped.forEach((cLine, idx) => {
+        doc.text(cLine, pageWidth/2, contactStartY + idx*6, { align: "center" });
+      });
+
+      // Switch to bottom area
+      doc.setFillColor(255,255,255);
+      doc.rect(0, topHeight, pageWidth, pageHeight - topHeight, 'F');
+      y = topHeight + 8;
+      doc.setTextColor(0,0,0);
+      doc.setFont("helvetica","bold"); doc.setFontSize(12);
+
+      // Iterate content from line 6 onward (assume first 6 lines are header/contact)
+      for (let i = 6; i < raw.length; i++) {
+        const line = raw[i].trim();
+        if (!line) { y += 4; continue; }
+        if (/^summary[:\s]$/i.test(line) || /^skills[:\s]$/i.test(line) || /^experience[:\s]$/i.test(line) || /^education[:\s]$/i.test(line)) {
+          // heading
+          doc.setTextColor(40,116,166);
+          doc.setFont("helvetica","bold");
+          addWrappedText(line, { fontSize: 12 });
+          // thin separator
+          if (y + 3 <= pageHeight - bottomMargin) {
+            doc.setDrawColor(210,215,220);
+            doc.setLineWidth(0.4);
+            doc.line(leftMargin, y, pageWidth - rightMargin, y);
+            y += 4;
+          }
+          doc.setTextColor(0,0,0);
+          doc.setFont("helvetica","normal");
+        } else {
+          // bullet lines start with '-'
+          if (line.startsWith("-")) {
+            addWrappedText(line.slice(1).trim(), { fontSize: 11, bullet: true });
+          } else {
+            addWrappedText(line, { fontSize: 11 });
+          }
+        }
+      }
+
+    } else {
+      /* ---------------- OTHER TEMPLATES: classic / modern / creative ---------------- */
+      // If the first two lines are name/title, print them prominently
+      const name = getLine(0);
+      const title = getLine(1);
+
+      if (name) {
+        doc.setFont("helvetica","bold"); doc.setFontSize(16);
+        y += 2;
+        addWrappedText(name, { fontSize: 16 });
+      }
+      if (title) {
+        doc.setFont("helvetica","italic"); doc.setFontSize(12);
+        addWrappedText(title, { fontSize: 12 });
+      }
+
+      y += 4;
+      doc.setFont("helvetica","normal"); doc.setFontSize(11);
+
+      for (let i = 2; i < raw.length; i++) {
+        const line = raw[i].trim();
+        if (!line) { y += 4; continue; }
+
+        if (/^summary[:\s]$/i.test(line) || /^skills[:\s]$/i.test(line) || /^experience[:\s]$/i.test(line) || /^education[:\s]$/i.test(line)) {
+          // heading styles by template (use numeric RGB)
+          if (template === "classic") doc.setTextColor(13,59,102);         // #0d3b66
+          else if (template === "modern") doc.setTextColor(55,65,81);     // #374151
+          else doc.setTextColor(142,68,173);                             // #8e44ad
+
+          doc.setFont("helvetica","bold"); doc.setFontSize(12);
+          addWrappedText(line, { fontSize: 12 });
+
+          // separator line
+          if (y + 3 <= pageHeight - bottomMargin) {
+            doc.setDrawColor(220,225,230);
+            doc.setLineWidth(0.35);
+            doc.line(leftMargin, y, pageWidth - rightMargin, y);
+            y += 4;
+          }
+          doc.setTextColor(0,0,0);
+          doc.setFont("helvetica","normal");
+        } else {
+          if (line.startsWith("-")) addWrappedText(line.slice(1).trim(), { fontSize: 11, bullet: true });
+          else addWrappedText(line, { fontSize: 11 });
+        }
+      }
+    }
+
+    doc.save("Professional_Resume.pdf");
+  }
+  </script>
+</body>
+</html>
