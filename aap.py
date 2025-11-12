@@ -195,3 +195,4 @@ def auto_insert():
     # produce auto-inserted text
     auto_text = insert_keywords_into_resume(resume, missing, section_preference='skills')
     return jsonify({"auto_inserted_resume": auto_text})
+    
