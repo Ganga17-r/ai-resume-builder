@@ -1,84 +1,153 @@
-body { font-family: Arial, sans-serif; background: #f8f9fa; margin:0; padding:0; }
-.container { max-width:800px; margin:40px auto; background:white; padding:25px; border-radius:12px; box-shadow:0 4px 10px rgba(0,0,0,0.08); }
-h1 { text-align:center; color:#222; margin-bottom:20px; }
-textarea { width:100%; padding:12px; margin-bottom:12px; border-radius:8px; border:1px solid #ccc; font-size:15px; }
-button { background:#007bff; color:#fff; border:none; padding:10px 18px; border-radius:8px; cursor:pointer; }
-button:hover { background:#bb6cc1; }
-#result { margin-top:20px; background:#f1f8ff; padding:14px; border-radius:10px; }
-#score { font-size:28px; font-weight:700; }
-.progress-bar { width:100%; height:16px; background:#e0e0e0; border-radius:10px; overflow:hidden; margin:8px 0 12px; }
-#progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#ff4d4d,#4caf50); border-radius:10px; transition: width 1s ease-in-out; }
-.score-high { color:green; } .score-medium { color:orange; } .score-low { color:red; }
-#missing li { color:#b90e0a; font-weight:500; } #bullets li { color:#0b6f2f; }
-/* === Loading overlay & spinner === */
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  backdrop-filter: blur(2px);
-  background: rgba(255,255,255,0.6);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
+/* ---------------- General Reset ---------------- */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Arial', sans-serif;
 }
 
-/* spinner circle */
-.spinner {
-  width: 56px;
-  height: 56px;
-  border: 6px solid rgba(0,0,0,0.1);
-  border-top-color: #007bff;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+body {
+  background-color: #f7f7f7;
+  color: #333;
+}
+
+/* ---------------- Container ---------------- */
+.container {
+  width: 90%;
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 20px;
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+}
+
+/* ---------------- Header ---------------- */
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+header h1 {
+  font-size: 2em;
+  font-weight: bold;
+  color: #222;
+}
+
+header p {
+  font-size: 1em;
+  color: #555;
+}
+
+/* ---------------- Form Section ---------------- */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+form input[type="text"],
+form input[type="email"],
+form textarea {
+  padding: 10px 15px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 100%;
+  resize: vertical;
+}
+
+form textarea {
+  min-height: 100px;
+}
+
+form button {
+  padding: 12px 20px;
+  font-size: 15px;
+  border: none;
+  border-radius: 8px;
+  background-color: #007bff;
+  color: #fff;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+form button:hover {
+  background-color: #0056b3;
+}
+
+/* ---------------- Resume Preview ---------------- */
+#resume-preview {
+  margin-top: 30px;
+  padding: 20px;
+  background-color: #fafafa;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+}
+
+#resume-preview h2 {
+  font-size: 1.5em;
+  color: #222;
   margin-bottom: 10px;
 }
 
-.overlay-text {
-  font-size: 16px;
-  font-weight: 600;
-  color: #222;
+#resume-preview p {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 5px;
 }
 
-/* spin animation */
-@keyframes spin {
-  to { transform: rotate(360deg); }
+/* ---------------- Buttons ---------------- */
+.buttons {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
 }
 
-/* ensure container is positioned so overlay covers it */
-.container { position: relative; }
-body {
-  font-family: Arial, sans-serif;
-  background-color: #f9fafb;
-  color: #222;
-  text-align: center;
+.buttons button {
+  flex: 1;
 }
-textarea {
-  width: 80%;
-  padding: 10px;
-  margin: 10px;
-  border-radius: 10px;
+
+/* ---------------- Photo Upload ---------------- */
+#photo-preview {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-top: 10px;
+  border: 2px solid #ddd;
 }
-button {
-  background: #007bff;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
+
+/* ---------------- Keyword Suggestions ---------------- */
+#suggestions {
+  margin-top: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.suggestion {
+  background-color: #e0f0ff;
+  padding: 6px 12px;
+  border-radius: 20px;
   cursor: pointer;
+  transition: 0.3s;
 }
-button:hover {
-  background: #0056b3;
+
+.suggestion:hover {
+  background-color: #007bff;
+  color: #fff;
 }
-#result {
-  background: #fff;
-  margin: 20px auto;
-  padding: 20px;
-  width: 80%;
-  border-radius: 10px;
-  box-shadow: 0 0 10px #ddd;
-  text-align: left;
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 600px) {
+  .container {
+    width: 95%;
+    padding: 15px;
+  }
+
+  form button {
+    font-size: 14px;
+    padding: 10px;
+  }
 }

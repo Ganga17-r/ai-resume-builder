@@ -1,403 +1,443 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>AI Resume Builder — Final (Hardened)</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <style>
-    body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background:#f0f4f8; margin:0; padding:0; }
-    .container { max-width:980px; margin:28px auto; padding:22px; background:#fff; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,0.08); }
-    h1 { text-align:center; color:#0d3b66; margin-bottom:14px; font-size:1.3rem; }
-    .section { margin-bottom:14px; }
-    textarea { width:100%; padding:12px; border-radius:8px; border:1px solid #ccc; font-size:15px; line-height:1.45; resize:vertical; white-space:pre-wrap; }
-    label { font-weight:600; display:block; margin-bottom:6px; }
-    .small { font-size:0.9rem; color:#555; margin-top:6px; }
-    button { padding:10px 16px; border-radius:8px; border:none; background:#06beb6; color:#fff; cursor:pointer; margin-right:8px; }
-    .progress-container{ width:100%; background:#e9eef2; border-radius:18px; height:26px; overflow:hidden; margin:10px 0;}
-    .progress-bar{ height:100%; width:0%; background:#82befa; text-align:center; color:#fff; line-height:26px; font-weight:600;}
-    .result-box{ padding:10px; background:#f3fbff; border-radius:8px; min-height:48px; color:#0b6660; white-space:pre-wrap; }
-    @media (max-width:600px){ .container{ margin:14px; padding:12px; } }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>AI Resume Builder — Final Fixed</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  body { font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; background:#f0f4f8; margin:0; padding:0; }
+  .container { max-width:980px; margin:28px auto; padding:22px; background:#fff; border-radius:12px; box-shadow:0 10px 24px rgba(0,0,0,0.08); }
+  h1 { text-align:center; color:#0d3b66; margin-bottom:14px; font-size:1.3rem; }
+  .section { margin-bottom:14px; }
+  textarea { width:100%; padding:12px; border-radius:8px; border:1px solid #ccc; font-size:15px; line-height:1.45; resize:vertical; white-space:pre-wrap; }
+  label { font-weight:600; display:block; margin-bottom:6px; }
+  .small { font-size:0.9rem; color:#555; margin-top:6px; }
+  button { padding:10px 16px; border-radius:8px; border:none; background:#06beb6; color:#fff; cursor:pointer; margin-right:8px; }
+  .progress-container{ width:100%; background:#e9eef2; border-radius:18px; height:26px; overflow:hidden; margin:10px 0;}
+  .progress-bar{ height:100%; width:0%; background:#82befa; text-align:center; color:#fff; line-height:26px; font-weight:600;}
+  .result-box{ padding:10px; background:#f3fbff; border-radius:8px; min-height:48px; color:#0b6660; white-space:pre-wrap; }
+
+  /* Preview header */
+  .preview-header { text-align:center; padding:18px 10px; min-height:110px; box-sizing:border-box; }
+  .preview-name { font-size:28px; font-weight:700; color:#0d3b66; margin:0; }
+  .preview-contact { margin:8px 0 0 0; color:#666; font-size:13px; }
+  .preview-title { margin:8px 0 0 0; color:#666; font-size:14px; }
+  hr.resume-divider { border:none; height:2px; background:#ddd; margin:12px 0 18px; }
+  @media (max-width:600px){ .container{ margin:14px; padding:12px; } }
+</style>
 </head>
 <body>
-  <div class="container">
-    <h1>AI Resume Builder — Final (Hardened)</h1>
+<div class="container">
+  <h1>AI Resume Builder — Final Fixed</h1>
 
-    <div class="section">
-      <label for="resume">Paste Your Resume</label>
-      <textarea id="resume" rows="10" placeholder="Name on first line, job title on second, contact lines next, then Summary / Skills / Experience / Education..."></textarea>
-      <div class="small">Tip: Put full name on line 1, title on line 2, then contact lines (email, phone, LinkedIn) in next 2–4 lines.</div>
-    </div>
-
-    <div class="section">
-      <label for="jobdesc">Paste Job Description</label>
-      <textarea id="jobdesc" rows="5" placeholder="Paste the job description here..."></textarea>
-    </div>
-
-    <div class="section">
-      <label for="photoInput">Upload Photo (optional)</label>
-      <input id="photoInput" type="file" accept="image/*">
-    </div>
-
-    <div class="section">
-      <button onclick="processResume()">Analyze Resume</button>
-      <button onclick="acceptImproved()">Accept Suggestions</button>
-      <button onclick="downloadResume()">Download TXT</button>
-      <button onclick="downloadPDF()">Download PDF (auto template)</button>
-    </div>
-
-    <div class="section">
-      <div class="progress-container"><div id="score-bar" class="progress-bar">0%</div></div>
-      <div class="small" style="margin-top:6px;">Missing Keywords</div>
-      <div class="result-box" id="missing-box">None yet...</div>
-      <div class="small" style="margin-top:8px;">Suggested Bullet Points</div>
-      <div class="result-box" id="suggestion-box">Suggestions will appear here...</div>
-    </div>
+  <!-- Resume Input -->
+  <div class="section">
+    <label for="resume">Paste Your Resume</label>
+    <textarea id="resume" rows="10" placeholder="Name on first line, job title on second, contact lines next, then Summary / Skills / Experience / Education..."></textarea>
+    <div class="small">Tip: Put full name on line 1, title on line 2, then contact lines (email, phone, LinkedIn) in next 2–4 lines. Rest appears below divider automatically.</div>
   </div>
 
-  <script>
-    // ---------------- Helpers ----------------
-    function uniqueWords(text) {
-      if (!text) return [];
-      return Array.from(new Set((text.match(/\b[a-zA-Z0-9_+-]{2,}\b/g) || []).map(s=>s.toLowerCase())));
-    }
-    function sanitizeFilename(name) {
-      if (!name) return "Resume";
-      return name.trim().replace(/\s+/g, "").replace(/[^a-zA-Z0-9\-]/g, "") || "Resume";
-    }
-    function findFirstHeadingIndex(lines) {
-      // headings to detect (various forms)
-      const headings = ["professional summary","summary","work experience","experience","skills","education","projects","certifications"];
-      for (let i = 0; i < lines.length; i++) {
-        const t = lines[i].trim().toLowerCase();
-        // allow headings with or without colon
-        if (headings.some(h => new RegExp("^" + h + "\\s*[:\\s]*$","i").test(t))) return i;
-      }
-      // fallback: if nothing found, return 6 (so header uses first 6 lines)
-      return Math.min(6, lines.length);
-    }
+  <!-- Job Description Input -->
+  <div class="section">
+    <label for="jobdesc">Paste Job Description</label>
+    <textarea id="jobdesc" rows="5" placeholder="Paste the job description here..."></textarea>
+  </div>
 
-    // ---------------- Photo processing (square -> circular PNG) ----------------
-    let photoDataUrl = null;
-    let photoRaw = null;
-    const photoInput = document.getElementById('photoInput');
+  <!-- Photo Upload -->
+  <div class="section">
+    <label for="photoInput">Upload Photo (optional)</label>
+    <input id="photoInput" type="file" accept="image/*">
+  </div>
 
-    photoInput.addEventListener('change', (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) { photoDataUrl = null; photoRaw = null; return; }
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        photoRaw = ev.target.result;
-        const img = new Image();
-        img.onload = () => {
-          const s = Math.min(img.naturalWidth, img.naturalHeight);
-          const sx = (img.naturalWidth - s) / 2;
-          const sy = (img.naturalHeight - s) / 2;
-          const outSize = 900; // high-res circle for PDF clarity
-          const canvas = document.createElement('canvas');
-          canvas.width = outSize; canvas.height = outSize;
-          const ctx = canvas.getContext('2d');
-          ctx.clearRect(0,0,outSize,outSize);
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(outSize/2, outSize/2, outSize/2, 0, Math.PI*2);
-          ctx.closePath();
-          ctx.clip();
-          ctx.drawImage(img, sx, sy, s, s, 0, 0, outSize, outSize);
-          ctx.restore();
-          // subtle white border ring
-          ctx.beginPath();
-          ctx.arc(outSize/2, outSize/2, outSize/2 - 6, 0, Math.PI*2);
-          ctx.lineWidth = 12;
-          ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-          ctx.stroke();
-          photoDataUrl = canvas.toDataURL('image/png');
-        };
-        img.onerror = () => { photoDataUrl = null; };
-        img.src = photoRaw;
+  <!-- Action Buttons -->
+  <div class="section">
+    <button onclick="processResume()">Analyze Resume</button>
+    <button onclick="acceptImproved()">Accept Suggestions</button>
+    <button onclick="downloadResume()">Download TXT</button>
+    <button onclick="downloadPDF()">Download PDF</button>
+  </div>
+
+  <!-- Progress & Suggestions -->
+  <div class="section">
+    <div class="progress-container"><div id="score-bar" class="progress-bar">0%</div></div>
+    <div class="small" style="margin-top:6px;">Missing Keywords</div>
+    <div class="result-box" id="missing-box">None yet...</div>
+    <div class="small" style="margin-top:8px;">Suggested Bullet Points</div>
+    <div class="result-box" id="suggestion-box">Suggestions will appear here...</div>
+  </div>
+
+  <!-- Preview Section -->
+  <div class="section">
+    <div class="preview-header" id="previewHeader">
+      <div class="preview-name" id="pvName">Full Name</div>
+      <div class="preview-title" id="pvTitle">Job Title</div>
+      <div class="preview-contact" id="pvContact">email | phone | LinkedIn</div>
+    </div>
+    <hr class="resume-divider">
+    <div id="pvBody" style="min-height:120px; color:#333; font-size:14px; line-height:1.4; padding:0 8px;">
+      <div id="pvMain">Summary and other content will appear here (everything below the header).</div>
+    </div>
+  </div>
+</div>
+<script>
+  // ---------------- Helpers ----------------
+  function uniqueWords(text) {
+    if (!text) return [];
+    return Array.from(new Set((text.match(/\b[a-zA-Z0-9_+-]{2,}\b/g) || []).map(s => s.toLowerCase())));
+  }
+
+  function sanitizeFilename(name) {
+    if (!name) return "Resume";
+    return name.trim().replace(/\s+/g, "").replace(/[^a-zA-Z0-9\-]/g, "") || "Resume";
+  }
+
+  function findFirstHeadingIndex(lines) {
+    const headings = ["professional summary","summary","work experience","experience","skills","education","projects","certifications"];
+    for (let i = 0; i < lines.length; i++) {
+      const t = (lines[i] || "").trim().toLowerCase();
+      if (headings.some(h => new RegExp("^" + h + "\\s*[:\\s]*$", "i").test(t))) return i;
+    }
+    return Math.min(6, lines.length);
+  }
+
+  // ---------------- Photo processing (square -> circular PNG) ----------------
+  let photoDataUrl = null;
+  let photoRaw = null;
+  const photoInput = document.getElementById('photoInput');
+
+  photoInput.addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) { photoDataUrl = null; photoRaw = null; updatePreview(); return; }
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      photoRaw = ev.target.result;
+      const img = new Image();
+      img.onload = () => {
+        const s = Math.min(img.naturalWidth, img.naturalHeight);
+        const sx = (img.naturalWidth - s) / 2;
+        const sy = (img.naturalHeight - s) / 2;
+        const outSize = 900;
+        const canvas = document.createElement('canvas');
+        canvas.width = outSize; canvas.height = outSize;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0,0,outSize,outSize);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(outSize/2, outSize/2, outSize/2, 0, Math.PI*2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(img, sx, sy, s, s, 0, 0, outSize, outSize);
+        ctx.restore();
+        ctx.beginPath();
+        ctx.arc(outSize/2, outSize/2, outSize/2 - 6, 0, Math.PI*2);
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        ctx.stroke();
+        photoDataUrl = canvas.toDataURL('image/png');
+        updatePreview();
       };
-      reader.readAsDataURL(f);
-    });
+      img.onerror = () => { photoDataUrl = null; updatePreview(); };
+      img.src = photoRaw;
+    };
+    reader.readAsDataURL(f);
+  });
 
-    // ---------------- UI: Resume analysis ----------------
-    function processResume() {
-      const resume = document.getElementById('resume').value.toLowerCase();
-      const job = document.getElementById('jobdesc').value.toLowerCase();
-      if (!resume || !job) { alert("Please enter both Resume and Job Description"); return; }
-      const jobWords = uniqueWords(job);
-      const resumeWords = uniqueWords(resume);
-      const missing = jobWords.filter(w => !resumeWords.includes(w));
-      const displayed = missing.slice(0,30);
-      const matched = jobWords.length - missing.length;
-      const score = jobWords.length ? Math.round((matched / jobWords.length) * 100) : 0;
-      const bar = document.getElementById('score-bar');
-      bar.style.width = score + "%";
-      bar.innerText = score + "%";
-      document.getElementById('missing-box').innerText = displayed.length ? displayed.join(", ") : "None";
-      const suggestions = displayed.slice(0,8).map(w => "Add experience or skill related to: " + w);
-      document.getElementById('suggestion-box').innerText = suggestions.join("\n") || "No suggestions";
-    }
+  // ---------------- Preview ----------------
+  const resumeTA = document.getElementById('resume');
 
-    function acceptImproved() {
-      const suggestionText = document.getElementById('suggestion-box').innerText.trim();
-      if (!suggestionText || suggestionText === "No suggestions") { alert("No suggestions to accept."); return; }
-      const suggestions = suggestionText.split("\n").map(s=>s.replace(/^Add experience or skill related to:\s*/i,'').trim()).filter(Boolean);
-      if (suggestions.length===0) { alert("No valid suggestions."); return; }
-      let resume = document.getElementById('resume').value;
-      const lower = resume.toLowerCase();
-      const skillsIdx = lower.indexOf("skills:");
-      if (skillsIdx !== -1) {
-        const before = resume.slice(0, skillsIdx);
-        let after = resume.slice(skillsIdx);
-        const lines = after.split("\n");
-        let idx = 1;
-        while (idx < lines.length && lines[idx].trim()==="") idx++;
-        if (idx >= lines.length) lines.push("- " + suggestions.join("\n- "));
-        else {
-          if (lines[idx].trim().startsWith("-")) {
-            suggestions.forEach(s=>{
-              const exists = lines.some(l=>l.toLowerCase().includes(s.toLowerCase()));
-              if (!exists) lines.splice(idx+1,0,"- " + s);
-            });
-          } else {
-            let cur = lines[idx].trim();
-            suggestions.forEach(s=>{
-              if (!cur.toLowerCase().includes(s.toLowerCase())) cur += ", " + s;
-            });
-            lines[idx] = cur;
-          }
-        }
-        resume = before + lines.join("\n");
-      } else {
-        resume = resume.trim() + "\n\nSkills:\n- " + suggestions.join("\n- ");
-      }
-      document.getElementById('resume').value = resume;
-      alert("Suggestions inserted into Skills.");
-    }
+  function updatePreview() {
+    const lines = resumeTA.value.split("\n");
+    const name = (lines[0] || "Full Name").trim();
+    const title = (lines[1] || "Job Title").trim();
+    const contactArr = lines.slice(2,6).map(s => s.trim()).filter(Boolean);
+    let contactStr = contactArr.join(" | ");
+    contactStr = contactStr.replace(/\bsummary\b[:\-\s]*/i, '').trim();
 
-    function downloadResume() {
-      const text = document.getElementById('resume').value;
-      if (!text) { alert("Resume empty."); return; }
-      const blob = new Blob([text], {type:'text/plain'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a'); a.href = url;
-      const name = sanitizeFilename((document.getElementById('resume').value.split("\n")[0] || "Resume"));
-      a.download = name + ".txt"; document.body.appendChild(a); a.click(); a.remove();
-      URL.revokeObjectURL(url);
-    }
+    document.getElementById('pvName').innerText = name;
+    document.getElementById('pvTitle').innerText = title;
+    document.getElementById('pvContact').innerText = contactStr || "email | phone | LinkedIn";
 
-    // ---------------- PDF generation (auto templates, hardened) ----------------
-    function downloadPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF('p','mm','a4');
-      const raw = document.getElementById('resume').value.split("\n").map(l => l || "");
-      if (!raw.join("").trim()) { alert("Please paste your resume first."); return; }
+    const minBodyIndex = 3;
+    const firstHeadingIdx = findFirstHeadingIndex(lines);
+    const bodyStart = Math.max(minBodyIndex, firstHeadingIdx);
+    const bodyLines = lines.slice(bodyStart).join("\n").trim();
 
-      const pageW = 210, pageH = 297;
-      const leftMargin = 18, rightMargin = 18, bottomMargin = 18;
-      let y = 20, lineH = 6;
+    document.getElementById('pvMain').innerText = bodyLines || "Summary and other content will appear here (everything below the header).";
+  }
 
-      const getLine = i => (raw[i] || "").trim();
-      const firstHeadingIdx = findFirstHeadingIndex(raw);
+  resumeTA.addEventListener('input', updatePreview);
+  updatePreview();
 
-      function addWrappedTextAt(x, text, opts = {}) {
-        const fontSize = opts.fontSize || 11;
-        const bullet = opts.bullet || false;
-        const wrapWidth = opts.wrapWidth !== undefined ? opts.wrapWidth : (pageW - x - rightMargin - (opts.extraIndent || 0));
-        doc.setFontSize(fontSize);
-        const lines = doc.splitTextToSize(String(text), wrapWidth);
-        lines.forEach((ln, idx) => {
-          if (y + lineH > pageH - bottomMargin) { doc.addPage(); y = 20; doc.setFontSize(fontSize); }
-          if (bullet) {
-            if (idx === 0) doc.text("• " + ln, x, y);
-            else doc.text("  " + ln, x + 4, y);
-          } else {
-            doc.text(ln, x, y);
-          }
-          y += lineH;
+  // ---------------- Resume Analysis ----------------
+  function processResume() {
+    const resume = document.getElementById('resume').value.toLowerCase();
+    const job = document.getElementById('jobdesc').value.toLowerCase();
+    if (!resume || !job) { alert("Please enter both Resume and Job Description"); return; }
+
+    const jobWords = uniqueWords(job);
+    const resumeWords = uniqueWords(resume);
+    const missing = jobWords.filter(w => !resumeWords.includes(w));
+    const displayed = missing.slice(0,30);
+    const matched = jobWords.length - missing.length;
+    const score = jobWords.length ? Math.round((matched / jobWords.length) * 100) : 0;
+
+    const bar = document.getElementById('score-bar');
+    bar.style.width = score + "%";
+    bar.innerText = score + "%";
+
+    document.getElementById('missing-box').innerText = displayed.length ? displayed.join(", ") : "None";
+
+    const suggestions = displayed.slice(0,8).map(w => "Add experience or skill related to: " + w);
+    document.getElementById('suggestion-box').innerText = suggestions.join("\n") || "No suggestions";
+  }
+
+  // ---------------- Accept Suggestions ----------------
+  function acceptImproved() {
+    const suggestionText = document.getElementById('suggestion-box').innerText.trim();
+    if (!suggestionText || suggestionText === "No suggestions") { alert("No suggestions to accept."); return; }
+    const suggestions = suggestionText.split("\n").map(s=>s.replace(/^Add experience or skill related to:\s*/i,'').trim()).filter(Boolean);
+    if (suggestions.length===0) { alert("No valid suggestions."); return; }
+
+    let resume = document.getElementById('resume').value;
+    const lower = resume.toLowerCase();
+    const skillsIdx = lower.indexOf("skills:");
+    if (skillsIdx !== -1) {
+      const before = resume.slice(0, skillsIdx);
+      let after = resume.slice(skillsIdx);
+      const lines = after.split("\n");
+      let idx = 1;
+      while (idx < lines.length && lines[idx].trim()==="") idx++;
+      if (idx >= lines.length) lines.push(...suggestions.map(s=>"- "+s));
+      else {
+        suggestions.forEach(s=>{
+          const exists = lines.some(l=>l.toLowerCase().includes(s.toLowerCase()));
+          if (!exists) lines.splice(idx+1,0,"- " + s);
         });
       }
+      resume = before + lines.join("\n");
+    } else {
+      resume = resume.trim() + "\n\nSkills:\n" + suggestions.map(s=>"- "+s).join("\n");
+    }
 
-      const usePhotoTemplate = !!photoDataUrl;
-      const candidateName = getLine(0) || "Resume";
-      const filenameBase = sanitizeFilename(candidateName) || "Resume";
+    document.getElementById('resume').value = resume;
+    updatePreview();
+    alert("Suggestions inserted into Skills.");
+  }
 
-      if (usePhotoTemplate) {
-        // stronger left column logic: 32-35% with hard spacing
-        const borderW = Math.round(pageW * 0.34); // ~34%
-        const borderPadding = 8;
-        const peach = [255,244,236]; // slightly varied peach
-        doc.setFillColor(...peach);
-        doc.rect(0, 0, borderW, pageH, 'F');
+  // ---------------- Download TXT ----------------
+  function downloadResume() {
+    const text = document.getElementById('resume').value;
+    if (!text) { alert("Resume empty."); return; }
+    const blob = new Blob([text], {type:'text/plain'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url;
+    const name = sanitizeFilename((document.getElementById('resume').value.split("\n")[0] || "Resume"));
+    a.download = name + ".txt"; document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+</script>
+<script>
+  // ---------------- PDF Generation ----------------
+  function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF('p','mm','a4');
+    const raw = document.getElementById('resume').value.split("\n").map(l => l || "");
+    if (!raw.join("").trim()) { alert("Please paste your resume first."); return; }
 
-        // right/main column white area
-        const gutter = 10;
-        const innerX = borderW + gutter;
-        const innerW = pageW - innerX - rightMargin;
-        doc.setFillColor(255,255,255);
-        doc.rect(innerX - 4, 8, innerW + 8, pageH - 16, 'F');
+    const pageW = 210, pageH = 297;
+    const leftMargin = 18, rightMargin = 18, bottomMargin = 18;
+    let y = 20, lineH = 6;
 
-        // place circular photo in left column near top with fixed max size & compute bottom
-        let photoBottomY = 20;
-        if (photoDataUrl) {
-          try {
-            const imgType = 'PNG';
-            // photo box size: limited by column width and page; keep it visually balanced
-            const maxByWidth = borderW - borderPadding*2;
-            const maxByHeight = pageH * 0.22;
-            const photoBox = Math.min(maxByWidth, maxByHeight);
-            const px = (borderW - photoBox) / 2;
-            const py = 18;
-            doc.addImage(photoDataUrl, imgType, px, py, photoBox, photoBox, undefined, 'FAST');
-            photoBottomY = py + photoBox;
-          } catch (err) {
-            console.warn("embed circular photo failed", err);
-            photoBottomY = 18;
+    const getLine = i => (raw[i] || "").trim();
+    const rawFirstHeadingIdx = findFirstHeadingIndex(raw);
+    const minBodyIndex = 3;
+    const firstHeadingIdx = Math.max(minBodyIndex, rawFirstHeadingIdx);
+
+    let baseFontSize = 11, baseLineH = 6, nameSizeNoPhoto = 28;
+    const contentChars = raw.join("\n").length;
+    if (contentChars > 2200) { baseFontSize = 9.5; baseLineH = 5.2; nameSizeNoPhoto = 22; }
+    else if (contentChars > 1600) { baseFontSize = 10; baseLineH = 5.6; nameSizeNoPhoto = 24; }
+    lineH = baseLineH;
+
+    function addWrappedTextAt(x, text, opts = {}) {
+      const fontSize = opts.fontSize || baseFontSize;
+      const bullet = opts.bullet || false;
+      const extraIndent = opts.extraIndent || 0;
+      const wrapWidth = opts.wrapWidth !== undefined ? opts.wrapWidth : (pageW - x - rightMargin - extraIndent);
+      const safeWrapWidth = Math.max(40, wrapWidth);
+      doc.setFontSize(fontSize);
+      const lines = doc.splitTextToSize(String(text), safeWrapWidth);
+      lines.forEach((ln, idx) => {
+        if (y + lineH > pageH - bottomMargin) { doc.addPage(); y = 20; doc.setFontSize(fontSize); }
+        if (bullet) {
+          if (idx === 0) doc.text("• " + ln, x, y);
+          else doc.text("  " + ln, x + 4, y);
+        } else {
+          doc.text(ln, x, y);
+        }
+        y += lineH;
+      });
+    }
+
+    const usePhotoTemplate = !!photoDataUrl;
+    const candidateName = getLine(0) || "Resume";
+    const filenameBase = sanitizeFilename(candidateName) || "Resume";
+
+    if (usePhotoTemplate) {
+      // ---------------- PHOTO TEMPLATE ----------------
+      const borderW = Math.round(pageW * 0.34);
+      const borderPadding = 8;
+      const peach = [255,220,180];
+      doc.setFillColor(...peach);
+      doc.rect(0, 0, borderW, pageH, 'F');
+
+      const gutter = 10;
+      const innerX = borderW + gutter;
+      const innerW = pageW - innerX - rightMargin;
+      doc.setFillColor(255,255,255);
+      doc.rect(innerX - 4, 8, innerW + 8, pageH - 16, 'F');
+
+      let photoBottomY = 20;
+      if (photoDataUrl) {
+        try {
+          const imgType = 'PNG';
+          const maxByWidth = borderW - borderPadding*2;
+          const maxByHeight = pageH * 0.22;
+          const photoBox = Math.min(maxByWidth, maxByHeight);
+          const px = (borderW - photoBox) / 2;
+          const py = 18;
+          doc.addImage(photoDataUrl, imgType, px, py, photoBox, photoBox, undefined, 'FAST');
+          photoBottomY = py + photoBox;
+        } catch (err) { photoBottomY = 18; }
+      }
+
+      // ---------------- LEFT COLUMN (Contact + Education + Skills) ----------------
+      let leftY = photoBottomY + 8;
+      const contactLines = raw.slice(2,6).map(s => s.trim()).filter(Boolean).map(cl => cl.replace(/\bsummary\b[:\-\s]*/i, '').trim());
+      doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(70,70,70);
+      contactLines.forEach(cl => {
+        const x = borderPadding;
+        const wrapW = Math.max(40, borderW - borderPadding*2);
+        const lines = doc.splitTextToSize(cl, wrapW);
+        lines.forEach(line => { if (leftY + 4 < pageH - bottomMargin) { doc.text(line, x, leftY); leftY += 5.2; } });
+        leftY += 4;
+      });
+
+      function printLeftSection(sectionName) {
+        for (let i = 0; i < raw.length; i++) {
+          if (new RegExp("^\\s*" + sectionName + "\\s*[:\\s]*$", "i").test(raw[i])) {
+            doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(85,85,85);
+            doc.text(sectionName.charAt(0).toUpperCase() + sectionName.slice(1), borderPadding, leftY);
+            leftY += 6;
+            doc.setFont("helvetica","normal"); doc.setFontSize(baseFontSize); doc.setTextColor(50,50,50);
+            let j = i + 1;
+            while (j < raw.length && raw[j].trim() !== "" && leftY < pageH - 24) {
+              if (/^(summary|professional summary|experience|work experience|projects|certifications)\s*[:\s]*$/i.test(raw[j])) break;
+              const lines = doc.splitTextToSize(raw[j].trim(), Math.max(40, borderW - borderPadding*2));
+              lines.forEach(ln => { if (leftY + 4 < pageH - bottomMargin) { doc.text(ln, borderPadding, leftY); leftY += baseLineH - 0.6; } });
+              j++;
+            }
+            leftY += 8;
+            break;
           }
         }
+      }
 
-        // safe start for left-column text: below photo bottom + gap
-        let leftY = photoBottomY + 8;
+      printLeftSection("education");
+      printLeftSection("skills");
 
-        // Contact lines from lines 2..5, print within left column and wrap
-        const contactLines = raw.slice(2,6).map(s => s.trim()).filter(Boolean);
-        doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(70,70,70);
-        contactLines.forEach(cl => {
-          // small x inside left column
-          const x = borderPadding;
-          const wrapW = borderW - borderPadding*2;
-          const lines = doc.splitTextToSize(cl, wrapW);
-          lines.forEach(line => {
-            // ensure we don't write below bottom margin
-            if (leftY + 4 < pageH - bottomMargin) {
-              doc.text(line, x, leftY);
-              leftY += 5.2;
-            }
-          });
-          leftY += 4;
-        });
-
-        // Print Education and Skills in left column only (strict)
-        function printLeftSection(sectionName) {
-          for (let i = 0; i < raw.length; i++) {
-            if (new RegExp("^\\s*" + sectionName + "\\s*[:\\s]*$", "i").test(raw[i])) {
-              doc.setFont("helvetica","bold"); doc.setFontSize(10); doc.setTextColor(85,85,85);
-              doc.text(sectionName.charAt(0).toUpperCase() + sectionName.slice(1), borderPadding, leftY);
-              leftY += 6;
-              doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.setTextColor(50,50,50);
-              let j = i + 1;
-              while (j < raw.length && raw[j].trim() !== "" && leftY < pageH - 24) {
-                if (/^(summary|professional summary|experience|work experience|projects|certifications)\s*[:\s]*$/i.test(raw[j])) break;
-                const lines = doc.splitTextToSize(raw[j].trim(), borderW - borderPadding*2);
-                lines.forEach(ln => { if (leftY + 4 < pageH - bottomMargin) { doc.text(ln, borderPadding, leftY); leftY += 5; } });
-                j++;
-              }
-              leftY += 8;
-              break;
-            }
-          }
-        }
-        printLeftSection("education");
-        printLeftSection("skills");
-
-        // RIGHT area header (name/title) — ensure header uses everything above firstHeadingIdx
-        y = 28;
-        doc.setFont("helvetica","bold"); doc.setFontSize(20); doc.setTextColor(30,30,30);
-        doc.text(candidateName, innerX, y);
+      // ---------------- RIGHT COLUMN (Header + Main Content) ----------------
+      y = 28;
+      doc.setFont("helvetica","bold"); doc.setFontSize(22); doc.setTextColor(30,30,30);
+      doc.text(candidateName, innerX, y);
+      y += 8;
+      const candidateTitle = getLine(1) || "";
+      if (candidateTitle) {
+        doc.setFont("helvetica","normal"); doc.setFontSize(14); doc.setTextColor(90,90,90);
+        doc.text(candidateTitle, innerX, y);
         y += 8;
-        const candidateTitle = getLine(1) || "";
-        if (candidateTitle) {
-          doc.setFont("helvetica","normal"); doc.setFontSize(14); doc.setTextColor(90,90,90);
-          doc.text(candidateTitle, innerX, y);
-          y += 8;
-        }
-
-        // horizontal thin rule below header in right area
-        doc.setDrawColor(215,215,215);
-        doc.setLineWidth(0.45);
-        doc.line(innerX, y, innerX + innerW - 12, y);
-        y += 10;
-
-        // Render main content starting at firstHeadingIdx (ensures summary is in right column)
-        doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(25,25,25);
-        for (let i = firstHeadingIdx; i < raw.length; i++) {
-          const ln = raw[i].trim();
-          if (!ln) { y += 6; continue; }
-          if (/^(professional summary|summary|experience|work experience|projects|certifications)\s*[:\s]*$/i.test(ln)) {
-            doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(35,35,35);
-            doc.text(ln.replace(/[:\s]*$/,''), innerX, y);
-            y += 6;
-            doc.setDrawColor(220,220,220); doc.setLineWidth(0.35);
-            doc.line(innerX, y, innerX + innerW - 12, y);
-            y += 8;
-            doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(25,25,25);
-          } else {
-            if (ln.startsWith("-")) {
-              const wrapW = innerW - 18;
-              const wrapped = doc.splitTextToSize(ln.slice(1).trim(), wrapW);
-              wrapped.forEach((w, idx) => {
-                if (y + lineH > pageH - bottomMargin) { doc.addPage(); y = 20; }
-                if (idx === 0) doc.text("• " + w, innerX, y);
-                else doc.text("  " + w, innerX + 4, y);
-                y += lineH;
-              });
-            } else {
-              const wrapW = innerW - 12;
-              const wrapped = doc.splitTextToSize(ln, wrapW);
-              wrapped.forEach(w => {
-                if (y + lineH > pageH - bottomMargin) { doc.addPage(); y = 20; }
-                doc.text(w, innerX, y);
-                y += lineH;
-              });
-            }
-          }
-        }
-
-        doc.save(filenameBase + ".pdf");
-        return;
-      } // end photo-template
-
-      // ---------------- NO-PHOTO (single column) ----------------
-      const nameNP = getLine(0) || "Michael Harris";
-      const titleNP = getLine(1) || "";
-      doc.setFont("helvetica","bold"); doc.setFontSize(28); doc.setTextColor(20,20,20);
-      doc.text(nameNP, pageW / 2, 36, { align: "center" });
-      if (titleNP) {
-        doc.setFont("helvetica","normal"); doc.setFontSize(12); doc.setTextColor(90,90,90);
-        doc.text(titleNP, pageW / 2, 44, { align: "center" });
       }
-      const contactNP = raw.slice(2,6).map(s => s.trim()).filter(Boolean).join(" | ");
-      if (contactNP) {
-        doc.setFontSize(10);
-        const contactWrapped = doc.splitTextToSize(contactNP, pageW - 80);
-        doc.text(contactWrapped, pageW / 2, 50, { align: "center" });
-      }
-      // horizontal rule below header
-      doc.setDrawColor(170,170,170); doc.setLineWidth(1.0);
-      doc.line(leftMargin, 56, pageW - rightMargin, 56);
-      y = 72;
-      doc.setFont("helvetica","normal"); doc.setFontSize(11); doc.setTextColor(25,25,25);
+      doc.setDrawColor(150,150,150); doc.setLineWidth(0.45);
+      doc.line(innerX, y, innerX + innerW - 12, y);
+      y += 10;
 
+      doc.setFont("helvetica","normal"); doc.setFontSize(baseFontSize); doc.setTextColor(25,25,25);
       for (let i = firstHeadingIdx; i < raw.length; i++) {
         const ln = raw[i].trim();
-        if (!ln) { y += 8; continue; }
-        if (/^(professional summary|summary|work experience|experience|education|skills|certifications|projects)\s*[:\s]*$/i.test(ln)) {
-          doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(30,30,30);
-          addWrappedTextAt(leftMargin, ln.replace(/[:\s]*$/,''), { fontSize:13 });
-          // thin horizontal line under section
-          doc.setDrawColor(230,230,230); doc.setLineWidth(0.35);
-          doc.line(leftMargin, y, pageW - rightMargin, y);
+        if (!ln) { y += baseLineH + 2; continue; }
+       if (/^(professional summary|summary|experience|work experience|projects|certifications)\s*[:\s]$/i.test(ln) && !/^skills\s[:\s]*$/i.test(ln)) {
+          doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(35,35,35);
+          doc.text(ln.replace(/[:\s]*$/,''), innerX, y);
+          y += baseLineH + 2;
+          doc.setDrawColor(220,220,220); doc.setLineWidth(0.35);
+          doc.line(innerX, y, innerX + innerW - 12, y);
           y += 8;
-          doc.setFont("helvetica","normal"); doc.setFontSize(11);
+          doc.setFont("helvetica","normal"); doc.setFontSize(baseFontSize); doc.setTextColor(25,25,25);
         } else {
-          if (ln.startsWith("-")) addWrappedTextAt(leftMargin, ln.slice(1).trim(), { fontSize:11, bullet:true });
-          else addWrappedTextAt(leftMargin, ln, { fontSize:11 });
+          if (ln.startsWith("-")) {
+            const wrapW = innerW - 18;
+            const wrapped = doc.splitTextToSize(ln.slice(1).trim(), Math.max(40, wrapW));
+            wrapped.forEach((w, idx) => {
+              if (y + baseLineH > pageH - bottomMargin) { doc.addPage(); y = 20; }
+              if (idx === 0) doc.text("• " + w, innerX, y);
+              else doc.text("  " + w, innerX + 4, y);
+              y += baseLineH;
+            });
+          } else {
+            const wrapW = innerW - 12;
+            const wrapped = doc.splitTextToSize(ln, Math.max(40, wrapW));
+            wrapped.forEach(w => {
+              if (y + baseLineH > pageH - bottomMargin) { doc.addPage(); y = 20; }
+              doc.text(w, innerX, y);
+              y += baseLineH;
+            });
+          }
         }
       }
 
       doc.save(filenameBase + ".pdf");
+      return;
     }
-  </script>
-</body>
-</html>
+
+    // ---------------- NO-PHOTO TEMPLATE ----------------
+    const nameNP = getLine(0) || "Resume";
+    const titleNP = getLine(1) || "";
+    doc.setFont("helvetica","bold"); doc.setFontSize(nameSizeNoPhoto); doc.setTextColor(20,20,20);
+    doc.text(nameNP, pageW / 2, 36, { align: "center" });
+    if (titleNP) {
+      doc.setFont("helvetica","normal"); doc.setFontSize(Math.max(9, Math.round(baseFontSize + 1))); doc.setTextColor(90,90,90);
+      doc.text(titleNP, pageW / 2, 44, { align: "center" });
+    }
+
+    const contactNP = raw.slice(2,6).map(s => s.trim()).filter(Boolean).map(s=>s.replace(/\bsummary\b[:\-\s]*/i,'').trim()).join(" | ");
+    if (contactNP) {
+      doc.setFontSize(Math.max(8, Math.round(baseFontSize - 1)));
+      const contactWrapped = doc.splitTextToSize(contactNP, pageW - 80);
+      doc.text(contactWrapped, pageW / 2, 50, { align: "center" });
+    }
+
+    doc.setDrawColor(170,170,170); doc.setLineWidth(1.0);
+    doc.line(leftMargin, 56, pageW - rightMargin, 56);
+    y = 72;
+    doc.setFont("helvetica","normal"); doc.setFontSize(baseFontSize); doc.setTextColor(25,25,25);
+
+    for (let i = firstHeadingIdx; i < raw.length; i++) {
+      const ln = raw[i].trim();
+      if (!ln) { y += baseLineH + 2; continue; }
+      if (/^(professional summary|summary|work experience|experience|education|skills|certifications|projects)\s*[:\s]*$/i.test(ln)) {
+        doc.setFont("helvetica","bold"); doc.setFontSize(13); doc.setTextColor(30,30,30);
+        addWrappedTextAt(leftMargin, ln.replace(/[:\s]*$/,''), { fontSize:13 });
+        doc.setDrawColor(230,230,230); doc.setLineWidth(0.35);
+        doc.line(leftMargin, y, pageW - rightMargin, y);
+        y += 8;
+        doc.setFont("helvetica","normal"); doc.setFontSize(baseFontSize);
+      } else {
+        if (ln.startsWith("-")) addWrappedTextAt(leftMargin, ln.slice(1).trim(), { fontSize:baseFontSize, bullet:true });
+        else addWrappedTextAt(leftMargin, ln, { fontSize:baseFontSize });
+      }
+    }
+
+    doc.save(filenameBase + ".pdf");
+  }
+</script>
